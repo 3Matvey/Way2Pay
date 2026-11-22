@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/sandbox/">
+    <Project Path="sandbox/Way2Pay.MockBank/Way2Pay.MockBank.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Way2Pay.AppHost/Way2Pay.AppHost.csproj" Id="f70f8728-7a77-4487-8914-5b17b091211d" />
     <Project Path="src/Way2Pay.Gateway/Way2Pay.Gateway.csproj" />
