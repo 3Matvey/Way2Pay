@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package way2pay.providerconnector.v1;
+
+option csharp_namespace = "Way2Pay.ProviderConnector.Protos.V1";
+
+service ProviderConnector {
+  rpc Authorize (AuthorizeRequest) returns (AuthorizeResponse);
+}
+
+message AuthorizeRequest {
+  string attempt_id = 1;
+  string provider_account_id = 2;
+  // Decimal amount written with a dot separator, without grouping or exponent.
+  string amount = 3;
+  string currency = 4;
+}
+
+message AuthorizeResponse {
+  AuthorizationOutcome outcome = 1;
+  string provider_transaction_id = 2;
+}
+
+enum AuthorizationOutcome {
+  AUTHORIZATION_OUTCOME_UNSPECIFIED = 0;
+  AUTHORIZATION_OUTCOME_SUCCEEDED = 1;
+  AUTHORIZATION_OUTCOME_UNKNOWN = 2;
+}

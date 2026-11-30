@@ -23,6 +23,9 @@
     <Project Path="src/Payments/Way2Pay.Payments.Domain/Way2Pay.Payments.Domain.csproj" Id="ea5c3f52-b34c-41d5-9c47-7f1bda42ae9f" />
     <Project Path="src/Payments/Way2Pay.Payments.Infrastructure/Way2Pay.Payments.Infrastructure.csproj" Id="7c6b7ee3-b952-4099-b383-18d30aea7c6b" />
   </Folder>
+  <Folder Name="/src/ProviderConnector/">
+    <Project Path="src/ProviderConnector/Way2Pay.ProviderConnector/Way2Pay.ProviderConnector.csproj" />
+  </Folder>
   <Folder Name="/src/Shared/">
     <Project Path="src/Shared/Way2Pay.Common/Way2Pay.Common.csproj" Id="f00c77e2-cf6f-47ac-abac-3bedf499c1b5" />
     <Project Path="src/Shared/Way2Pay.Routing.Contracts/Way2Pay.Routing.Contracts.csproj" Id="c8a61e39-5323-4444-bf51-6ab683742f24" />
