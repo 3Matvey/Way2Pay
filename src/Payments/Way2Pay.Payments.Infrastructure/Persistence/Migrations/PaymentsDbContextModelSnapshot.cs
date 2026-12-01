@@ -17,7 +17,7 @@ partial class PaymentsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261113155852_AddPaymentCreations";
+    public override string LastMigrationId => "20261201163717_AddPaymentOperationStarts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -325,6 +325,41 @@ partial class PaymentsDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PaymentCreations");
             });
 
+        modelBuilder.Entity("Way2Pay.Payments.Infrastructure.Persistence.PaymentOperationStartEntry", b =>
+            {
+                b.Property<Guid>("MerchantId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<byte[]>("Key")
+                    .HasColumnType("varbinary(512)")
+                    .HasColumnName("IdempotencyKey");
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(19, 4)
+                    .HasColumnType("decimal(19,4)");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .IsUnicode(false)
+                    .HasColumnType("char(3)");
+
+                b.Property<Guid>("OperationId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("PaymentId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Type")
+                    .HasColumnType("int");
+
+                b.HasKey("MerchantId", "Key")
+                    .HasName("PK_PaymentOperationStarts");
+
+                b.HasIndex("OperationId");
+
+                b.ToTable("PaymentOperationStarts");
+            });
+
         modelBuilder.Entity("Way2Pay.Payments.Domain.Payments.Attempts.PaymentAttempt", b =>
             {
                 b.HasOne("Way2Pay.Payments.Domain.Payments.Operations.PaymentOperation", null)
@@ -407,6 +442,15 @@ partial class PaymentsDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Way2Pay.Payments.Domain.Payments.Payment", null)
                     .WithMany()
                     .HasForeignKey("PaymentId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Way2Pay.Payments.Infrastructure.Persistence.PaymentOperationStartEntry", b =>
+            {
+                b.HasOne("Way2Pay.Payments.Domain.Payments.Operations.PaymentOperation", null)
+                    .WithMany()
+                    .HasForeignKey("OperationId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });

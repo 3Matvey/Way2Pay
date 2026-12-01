@@ -9,7 +9,8 @@ using Way2Pay.Payments.Infrastructure.Persistence;
 
 namespace Way2Pay.Payments.IntegrationTests;
 
-public sealed class CreatePaymentTests(SqlServerFixture database) : IClassFixture<SqlServerFixture>
+[Collection(PaymentsSqlCollection.Name)]
+public sealed class CreatePaymentTests(SqlServerFixture database)
 {
     [Fact]
     public async Task Execute_WithConcurrentRequestsForSameKey_SavesOnePaymentAndReturnsSameId()

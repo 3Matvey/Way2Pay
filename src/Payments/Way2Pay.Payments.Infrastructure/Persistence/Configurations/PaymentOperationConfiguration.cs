@@ -6,6 +6,8 @@ namespace Way2Pay.Payments.Infrastructure.Persistence.Configurations;
 
 internal sealed class PaymentOperationConfiguration : IEntityTypeConfiguration<PaymentOperation>
 {
+    internal const string ActivePaymentIndexName = "UX_PaymentOperations_ActivePayment";
+
     public void Configure(EntityTypeBuilder<PaymentOperation> builder)
     {
         builder.ToTable("PaymentOperations", table => table.HasCheckConstraint("CK_PaymentOperations_Amount", "[Amount] > 0"));
@@ -21,7 +23,7 @@ internal sealed class PaymentOperationConfiguration : IEntityTypeConfiguration<P
     private static void ConfigureActiveOperationIndex(EntityTypeBuilder<PaymentOperation> builder)
     {
         builder.HasIndex(operation => operation.PaymentId).IsUnique()
-            .HasDatabaseName("UX_PaymentOperations_ActivePayment")
+            .HasDatabaseName(ActivePaymentIndexName)
             .HasFilter($"[Status] IN ({(int)PaymentOperationStatus.Pending}, {(int)PaymentOperationStatus.Processing}, {(int)PaymentOperationStatus.Unknown})");
     }
 

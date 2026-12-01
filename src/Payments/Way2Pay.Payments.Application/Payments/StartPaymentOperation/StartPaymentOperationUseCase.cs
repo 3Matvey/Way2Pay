@@ -30,7 +30,7 @@ public sealed class StartPaymentOperationUseCase(
             return PaymentErrors.InvalidPaymentId();
         if (!Enum.IsDefined(request.Type))
             return PaymentErrors.InvalidOperationType();
-        if (string.IsNullOrWhiteSpace(request.IdempotencyKey))
+        if (string.IsNullOrWhiteSpace(request.IdempotencyKey) || request.IdempotencyKey.Length > 255)
             return PaymentErrors.InvalidIdempotencyKey();
         return PaymentAmountFactory.Create(request.Amount, request.Currency);
     }

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Way2Pay.Common.Results;
 using Way2Pay.Payments.Api.Authentication;
+using Way2Pay.Payments.Api.Errors;
 using Way2Pay.Payments.Application.Payments;
 using Way2Pay.Payments.Application.Payments.CreatePayment;
 using Way2Pay.Payments.Domain.ValueObjects;
@@ -28,25 +29,17 @@ internal static class CreatePaymentEndpoint
         [FromServices] CreatePaymentUseCase useCase, CancellationToken cancellationToken)
     {
         if (merchantAccess.MerchantId is not { } merchantId)
-            return ToHttpResult(PaymentErrors.MerchantUnavailable());
+            return PaymentErrors.MerchantUnavailable().ToHttpResult();
         if (idempotencyKey is null || context.Request.Headers[IdempotencyHeader].Count != 1)
-            return TypedResults.BadRequest(PaymentErrors.InvalidCreationIdempotencyKey());
+            return TypedResults.BadRequest(PaymentErrors.InvalidIdempotencyKey());
         if (body.CardTokenId == Guid.Empty)
             return TypedResults.BadRequest(PaymentErrors.InvalidPaymentMethod());
 
         var request = new CreatePaymentRequest(merchantId, body.Amount, body.Currency,
             idempotencyKey, PaymentMethod.FromVaultCard(body.CardTokenId));
         var result = await useCase.ExecuteAsync(request, cancellationToken);
-        return result.IsSuccess ? TypedResults.Created(uri: (string?)null, value: result.Value) : ToHttpResult(result.Error);
+        return result.IsSuccess ? TypedResults.Created(uri: (string?)null, value: result.Value) : result.Error.ToHttpResult();
     }
-
-    private static IResult ToHttpResult(Error error) => error.ErrorType switch
-    {
-        ErrorType.BadRequest => TypedResults.BadRequest(error),
-        ErrorType.AccessForbidden => TypedResults.Json(error, statusCode: StatusCodes.Status403Forbidden),
-        ErrorType.Conflict => TypedResults.Conflict(error),
-        _ => TypedResults.Problem(statusCode: StatusCodes.Status500InternalServerError)
-    };
 
     private sealed record CreatePaymentBody(decimal Amount, string Currency, Guid CardTokenId);
 }

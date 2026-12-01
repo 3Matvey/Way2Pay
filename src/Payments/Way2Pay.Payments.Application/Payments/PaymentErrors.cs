@@ -18,9 +18,6 @@ public static class PaymentErrors
         Error.BadRequest("Payments.InvalidCurrency", "Currency must be a three-letter uppercase code.");
 
     public static Error InvalidIdempotencyKey() =>
-        Error.BadRequest("Payments.InvalidIdempotencyKey", "An idempotency key is required.");
-
-    public static Error InvalidCreationIdempotencyKey() =>
         Error.BadRequest("Payments.InvalidIdempotencyKey", "The idempotency key must be non-blank and at most 255 UTF-16 code units.");
 
     public static Error IdempotencyConflict() =>

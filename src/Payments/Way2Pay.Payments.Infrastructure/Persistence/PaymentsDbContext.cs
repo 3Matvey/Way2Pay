@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Way2Pay.Payments.Application.Common;
 using Way2Pay.Payments.Application.Payments;
 using Way2Pay.Payments.Application.Payments.CreatePayment;
+using Way2Pay.Payments.Application.Payments.StartPaymentOperation;
 using Way2Pay.Payments.Domain.Payments;
 using Way2Pay.Payments.Domain.Payments.Attempts;
 using Way2Pay.Payments.Domain.Payments.Operations;
@@ -35,17 +36,24 @@ namespace Way2Pay.Payments.Infrastructure.Persistence
             {
                 throw new PaymentConcurrencyException(exception);
             }
-            catch (DbUpdateException exception) when (IsPaymentCreationConflict(exception))
+            catch (DbUpdateException exception) when (IsDuplicate(exception, 2627, PaymentCreationConfiguration.PrimaryKeyName))
             {
                 throw new PaymentCreationConflictException();
             }
+            catch (DbUpdateException exception) when (IsDuplicate(exception, 2627, PaymentOperationStartConfiguration.PrimaryKeyName))
+            {
+                throw new PaymentOperationStartConflictException();
+            }
+            catch (DbUpdateException exception) when (IsDuplicate(exception, 2601, PaymentOperationConfiguration.ActivePaymentIndexName))
+            {
+                throw new PaymentConcurrencyException(exception);
+            }
         }
 
-        private static bool IsPaymentCreationConflict(DbUpdateException exception) =>
+        private static bool IsDuplicate(DbUpdateException exception, int number, string constraintName) =>
             exception.InnerException is SqlException sqlException
             && sqlException.Errors.Cast<SqlError>().Any(error =>
-                error.Number == 2627 && error.Message.Contains(
-                    $"'{PaymentCreationConfiguration.PrimaryKeyName}'", StringComparison.Ordinal));
+                error.Number == number && error.Message.Contains($"'{constraintName}'", StringComparison.Ordinal));
 
         async Task IUnitOfWork.DiscardChangesAsync(CancellationToken cancellationToken)
         {

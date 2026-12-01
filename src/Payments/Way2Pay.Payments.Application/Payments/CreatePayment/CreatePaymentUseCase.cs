@@ -26,7 +26,7 @@ public sealed class CreatePaymentUseCase(
         if (request.MerchantId == Guid.Empty)
             return PaymentErrors.InvalidMerchantId();
         if (string.IsNullOrWhiteSpace(request.IdempotencyKey) || request.IdempotencyKey.Length > 255)
-            return PaymentErrors.InvalidCreationIdempotencyKey();
+            return PaymentErrors.InvalidIdempotencyKey();
         if (request.PaymentMethod is null)
             return PaymentErrors.InvalidPaymentMethod();
         return PaymentAmountFactory.Create(request.Amount, request.Currency);

@@ -9,7 +9,7 @@ internal sealed class PaymentRepository(PaymentsDbContext dbContext) : IPaymentR
     public Task<Payment?> GetByIdAsync(
         Guid merchantId, Guid paymentId, CancellationToken cancellationToken = default)
     {
-        var payments = dbContext.Payments.AsNoTracking();
+        var payments = dbContext.Payments.AsTracking();
         
         return payments
             .Include(payment => payment.Operations)

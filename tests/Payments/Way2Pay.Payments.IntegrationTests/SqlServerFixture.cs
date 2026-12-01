@@ -6,6 +6,12 @@ using Way2Pay.Payments.Infrastructure.Persistence;
 
 namespace Way2Pay.Payments.IntegrationTests;
 
+[CollectionDefinition(PaymentsSqlCollection.Name)]
+public sealed class PaymentsSqlCollection : ICollectionFixture<SqlServerFixture>
+{
+    public const string Name = "Payments SQL Server";
+}
+
 public sealed class SqlServerFixture : IAsyncLifetime
 {
     private readonly MsSqlContainer _container = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2025-latest").Build();
